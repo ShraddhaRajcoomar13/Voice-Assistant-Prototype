@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #eee;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 2px solid #0f3460;
+        }
+
+        h1 {
+            color: #00d4ff;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 15px 0;
+            text-align: center;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .status-info {
+            background: rgba(100, 149, 237, 0.2);
+            color: #6495ed;
+        }
+
+        .status-recording {
+            background: rgba(255, 69, 58, 0.2);
+            color: #ff453a;
+            animation: pulse 1.5s infinite;
+        }
+
+        .status-processing {
+            background: rgba(255, 159, 10, 0.2);
+            color: #ff9f0a;
+        }
+
+        .status-success {
+            background: rgba(50, 215, 75, 0.2);
+            color: #32d74b;
+        }
+
+        .status-error {
+            background: rgba(255, 69, 58, 0.2);
+            color: #ff453a;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .chat-container {
+            flex: 1;
+            background: rgba(15, 52, 96, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            overflow-y: auto;
+            border: 1px solid #0f3460;
+        }
+
+        .chat-history {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            max-width: 80%;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-message {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            align-self: flex-end;
+            margin-left: auto;
+        }
+
+        .assistant-message {
+            background: linear-gradient(135deg, #0f3460 0%, #16213e 100%);
+            align-self: flex-start;
+            border: 1px solid #0f3460;
+        }
+
+        .message-label {
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-bottom: 5px;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .message-content {
+            line-height: 1.6;
+        }
+
+        .controls {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        #recordBtn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            font-weight: 600;
+        }
+
+        #recordBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        #recordBtn:active {
+            transform: translateY(0);
+        }
+
+        #recordBtn.recording {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            animation: recordPulse 1.5s infinite;
+        }
+
+        @keyframes recordPulse {
+            0%, 100% {
+                box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+            }
+            50% {
+                box-shadow: 0 5px 30px rgba(255, 107, 107, 0.8);
+            }
+        }
+
+        .results {
+            background: rgba(15, 52, 96, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid #0f3460;
+        }
+
+        .result-section {
+            margin-bottom: 15px;
+        }
+
+        .result-label {
+            font-size: 0.9em;
+            color: #00d4ff;
+            font-weight: 600;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .result-content {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            border-radius: 5px;
+            border-left: 3px solid #00d4ff;
+            min-height: 40px;
+            line-height: 1.6;
+        }
+
+        .hint {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #0f3460;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #16213e;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎙️ Voice Assistant</h1>
+        </div>
+
+        <div id="status" class="status status-info">Initializing...</div>
+
+        <div class="chat-container">
+            <div id="chatHistory" class="chat-history"></div>
+        </div>
+
+        <div class="controls">
+            <button id="recordBtn">🎤 Start Recording</button>
+            <p class="hint">Press and hold SPACE to record, or click the button</p>
+        </div>
+
+        <div class="results">
+            <div class="result-section">
+                <div class="result-label">Your Speech</div>
+                <div id="transcription" class="result-content">Your transcribed speech will appear here...</div>
+            </div>
+            <div class="result-section">
+                <div class="result-label">Assistant Response</div>
+                <div id="response" class="result-content">Assistant's response will appear here...</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="renderer.js"></script>
+</body>
+</html>
